@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>netwatch</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+article{border:1px solid #8886;border-left:6px solid;border-radius:8px;padding:1rem}
+.UP{border-left-color:#2b8a3e}.DOWN{border-left-color:#c92a2a}.WARNING{border-left-color:#e67700}
+svg{width:100%;height:50px;fill:#1c7ed6}
+</style>
+<h1>netwatch</h1>
+<p id="note">Loading…</p>
+<div id="cards"></div>
+<script>
+function chart(h){
+  const max=Math.max(1,...h.filter(v=>v!==null));
+  return '<svg viewBox="0 0 240 50" preserveAspectRatio="none">'+h.map((v,i)=>{
+    const y=v===null?50:Math.max(2,v/max*50);
+    return `<rect x="${i*4}" y="${50-y}" width="3" height="${y}"${v===null?' fill="#c92a2a"':''}/>`}).join('')+'</svg>';
+}
+function card(t){
+  const a=document.createElement('article');a.className=t.status;
+  a.innerHTML=`<h3></h3><b>${t.status}</b><div>avg ${t.avg_ms??'-'} ms · jitter ${t.jitter_ms??'-'} ms<br>loss ${t.loss_pct??'-'}%</div>`+chart(t.history);
+  a.querySelector('h3').textContent=t.name;
+  return a;
+}
+async function refresh(){
+  try{
+    const data=await (await fetch('/api/status')).json();
+    document.getElementById('cards').replaceChildren(...data.map(card));
+    document.getElementById('note').textContent='Updated '+new Date().toLocaleTimeString()+'. Red bars are failed checks.';
+  }catch{document.getElementById('note').textContent='Monitor is not running.'}
+}
+refresh();setInterval(refresh,3000);
+</script>
+</html>

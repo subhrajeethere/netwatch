@@ -1,0 +1,10 @@
+{
+  "interval_seconds": 5,
+  "targets": [
+    {"name": "Router (gateway)", "type": "ping", "host": "192.168.1.1"},
+    {"name": "Google DNS", "type": "ping", "host": "8.8.8.8"},
+    {"name": "DNS lookup", "type": "dns", "host": "github.com"},
+    {"name": "GitHub HTTPS", "type": "tcp", "host": "github.com", "port": 443}
+    
+  ]
+}
